@@ -56,7 +56,7 @@ function M:create_timer()
         1000,
         vim.schedule_wrap(function()
             self.time = self.time + 1
-            if self.time >= config.options.clear_after then
+            if config.options.clear_after and self.time >= config.options.clear_after then
                 self.queued_keys = {}
                 if ui:is_active() then
                     log:debug("clearing screenkey buffer")

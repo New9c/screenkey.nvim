@@ -7,8 +7,8 @@
 ---@field winblend integer
 --- compress input when repeated <compress_after> times
 ---@field compress_after integer
---- clear the input after `<clear_after>` seconds of inactivity
----@field clear_after number
+--- clear the input after `<clear_after>` seconds of inactivity, if set as `nil` the input would not be cleared
+---@field clear_after number|nil
 --- weather or not to emit autocmd events, useful for fully custom statusline
 ---@field emit_events boolean
 --- disable screenkey in specific filetype (`:h 'filetype'`), buftype (`:h 'buftype'`) or mode (`:h mode()`)
