@@ -37,6 +37,21 @@ end
 ---@param show_leader? boolean
 ---@return screenkey.queued_key[]
 function M.transform_input(in_key, group_mappings, show_leader)
+    local function get_action_desc(keys)
+        local leader = vim.g.mapleader or " "
+        local lookup = keys:gsub("<Space>", leader)
+
+        local maps = vim.api.nvim_get_keymap("n")
+        for _, map in ipairs(maps) do
+            if map.lhs == lookup and map.desc and map.desc ~= "which_key_ignore" then
+                return map.desc
+            end
+        end
+        -- Native Fallbacks for common motions
+        local natives = { ["dd"] = "Delete Line", ["yy"] = "Yank Line", ["p"] = "Paste" }
+        return natives[lookup]
+    end
+
     if group_mappings == nil then
         group_mappings = config.options.group_mappings
     end
@@ -116,7 +131,7 @@ function M.transform_input(in_key, group_mappings, show_leader)
     end
 
     if group_mappings and #transformed_keys > 0 and is_mapping then
-        return {
+        transformed_keys = {
             {
                 key = table.concat(
                     vim.tbl_map(function(k)
@@ -128,9 +143,16 @@ function M.transform_input(in_key, group_mappings, show_leader)
                 consecutive_repeats = 1,
             },
         }
-    else
-        return transformed_keys
     end
+    for _, k in ipairs(transformed_keys) do
+        if k.is_mapping then
+            local desc = get_action_desc(k.key)
+            if desc then
+                k.key = "[" .. desc:gsub("%[", ""):gsub("%]", ""):match("^%s*(.-)%s*$") .. "]"
+            end
+        end
+    end
+    return transformed_keys
 end
 
 ---@param queued_keys screenkey.queued_key[]
